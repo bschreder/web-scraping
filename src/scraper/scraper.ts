@@ -1,4 +1,3 @@
-import type { Browser } from 'playwright-core';
 import { z } from 'zod';
 import { env } from '~/config/env';
 import {
@@ -9,6 +8,7 @@ import {
 } from '~/utils/contentExtractor';
 import { logger } from '~/utils/logger';
 import { newPage, withBrowser, type BrowserDeps } from './playwrightClient';
+import type { Browser } from 'playwright-core';
 
 class RateLimitError extends Error {
   retryAfterMs?: number;
@@ -164,6 +164,7 @@ export async function fetchRenderedHTML(
               { url: opts.url, selector: opts.waitForSelector },
               'Selector not found, continuing anyway',
             );
+            logger.warn({ error: err });
           }
         }
 

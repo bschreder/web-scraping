@@ -59,10 +59,6 @@
 - Use Tailwind CSS for styling; avoid custom CSS unless necessary
 - Prefer defined types over `any`; avoid `unknown` unless necessary. If a value is truly dynamic, narrow it with type guards instead of using `any`.
 - Create defined types/interfaces for complex objects
-- Use JSDoc for all functions, classes, and complex logic. Include block and inline tags and type parameters, for example:
-	- Block tags: `@param`, `@returns`, `@template`, `@throws`, `@example`, `@remarks`, `@see`
-	- Inline tags: `{@link Symbol}` `{@inheritDoc}` `{@label}`
-	- Type parameters: `@template T`, `@template K, V`
 - Use `async`/`await` for async code; avoid callbacks and `.then()`; support request cancellation
 - Handle errors explicitly
 - Validate all external data with Zod
@@ -70,10 +66,28 @@
 - Use Pino for structured logging; log to both file and console
 - Run `npm run format`, `npm run lint:fix`, `npm run build`, and `npm run test:coverage` before committing
 - Organize imports: builtin, external, internal, then relative; alphabetize; do not have blank lines within or between groups.
-- Use Vitest for fast, isolated unit tests for both server and frontend code; mock all external dependencies (I/O, HTTP, etc.)
 - Document new scripts, flags, and environment variables in the README
 - Never hardcode secrets; use environment variables and mask sensitive logs
 - Use path aliases (e.g., `~/*`: ["./src/*"]) for all imports not in current directory or subdirectories for cleaner imports
+
+### Comments
+- Write self-documenting code; use clear, descriptive names that minimize the need for comments
+- Use comments to explain "why" not "what"; avoid obvious comments
+- Update comments when code changes; remove outdated comments
+- Use JSDoc for all functions, classes, and complex logic. Include bloc	k and inline tags and type parameters, for example:
+	- Block tags: `@param`, `@returns`, `@template`, `@throws`, `@example`, `@remarks`, `@see`
+	- Inline tags: `{@link Symbol}` `{@inheritDoc}` `{@label}`
+	- Type parameters: `@template T`, `@template K, V`
+
+### Testing
+- Write unit tests for all new features and bug fixes; aim for high coverage but prioritize critical paths
+- Use Vitest for fast, isolated unit tests for both server and frontend code; mock all external dependencies (I/O, HTTP, etc.)
+- Test component following Vitest best practices ('https://vitest.dev/guide/browser/component-testing')
+
+### Performance Optimizations
+- Implement code splitting and lazy loading in the frontend based on routes using Tanstack Start features
+- Optimize network requests: debounce, throttle, batch where appropriate
+- Use efficient data structures and algorithms; avoid unnecessary computations
 
 ---
 

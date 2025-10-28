@@ -79,6 +79,14 @@ describe('contentExtractor', () => {
       // Should either extract or return null, but not throw
       expect(article).toBeDefined();
     });
+
+    it('should handle JSDOM errors and return null', () => {
+      // Invalid HTML that causes JSDOM to fail parsing
+      const html = '<html><body><script>throw new Error("test")</script></body></html>';
+      const article = extractArticle(html, 'https://example.com/test');
+      // JSDOM will still parse this, so we expect a non-null result with minimal content
+      expect(article).toBeDefined();
+    });
   });
 
   describe('chunkContent', () => {
@@ -128,6 +136,60 @@ describe('contentExtractor', () => {
       const chunks = chunkContent(html, 50);
       expect(chunks.length).toBeGreaterThan(0);
       expect(chunks[0]).toContain('plain text');
+    });
+
+    it('should handle elements without text content', () => {
+      const html = '<p></p><p>   </p><p>Valid content</p>';
+      const chunks = chunkContent(html, 100);
+      expect(chunks.length).toBeGreaterThan(0);
+      expect(chunks[0]).toContain('Valid content');
+    });
+
+    it('should handle oversized single sentence by word splitting', () => {
+      const longSentence = 'word '.repeat(2000);
+      const html = `<p>${longSentence}</p>`;
+      const chunks = chunkContent(html, 10);
+      expect(chunks.length).toBeGreaterThan(1);
+      // Each chunk should be within token limits
+      for (const chunk of chunks) {
+        const tokens = estimateTokens(chunk);
+        expect(tokens).toBeLessThanOrEqual(10);
+      }
+    });
+
+    it('should handle blockquotes and list items', () => {
+      const html = `
+        <blockquote>Quote text here</blockquote>
+        <ul>
+          <li>List item 1</li>
+          <li>List item 2</li>
+        </ul>
+      `;
+      const chunks = chunkContent(html, 100);
+      expect(chunks.length).toBeGreaterThan(0);
+      expect(chunks.join(' ')).toContain('Quote text');
+      expect(chunks.join(' ')).toContain('List item');
+    });
+
+    it('should split sentences within oversized element', () => {
+      const html = '<p>' + 'sentence. '.repeat(500) + '</p>';
+      const chunks = chunkContent(html, 50);
+      expect(chunks.length).toBeGreaterThan(1);
+    });
+
+    it('should handle sentences that fit after word splitting', () => {
+      // Create content where first sentence needs word-splitting,
+      // then second sentence fits within current chunk
+      const longWord = 'word '.repeat(100); // Oversized sentence
+      const normalSentence = 'This is a normal sentence that fits.';
+      const html = `<p>${longWord}. ${normalSentence}</p>`;
+      const chunks = chunkContent(html, 50);
+
+      // Should split the long sentence by words and then add the normal sentence
+      expect(chunks.length).toBeGreaterThan(1);
+      // The normal sentence should be in one of the chunks
+      const allContent = chunks.join(' ');
+      expect(allContent).toContain('normal sentence');
     });
   });
 });

@@ -12,6 +12,11 @@ export default defineConfig({
     coverage: {
       reporter: ['text', 'html'],
     },
+    env: {
+      PLAYWRIGHT_WS: 'ws://localhost:3002/',
+      OLLAMA_BASE_URL: 'http://localhost:11434',
+      LOG_LEVEL: 'silent',
+    },
   },
   resolve: {
     alias: {
