@@ -1,6 +1,6 @@
-import type { Browser, Page, Response } from 'playwright-core';
 import { describe, expect, it, vi } from 'vitest';
 import { fetchRenderedHTML } from '~/scraper/scraper';
+import type { Browser, Page, Response } from 'playwright-core';
 
 vi.mock('~/scraper/playwrightClient', () => ({
   withBrowser: vi.fn(async (_deps, fn) => {

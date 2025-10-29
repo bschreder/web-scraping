@@ -1,3 +1,4 @@
+import type { Browser } from 'playwright-core';
 import { z } from 'zod';
 import { env } from '~/config/env';
 import {
@@ -8,7 +9,6 @@ import {
 } from '~/utils/contentExtractor';
 import { logger } from '~/utils/logger';
 import { newPage, withBrowser, type BrowserDeps } from './playwrightClient';
-import type { Browser } from 'playwright-core';
 
 class RateLimitError extends Error {
   retryAfterMs?: number;
@@ -214,6 +214,7 @@ export async function fetchRenderedHTML(
               const chunkWordCounts = chunks.map((c) =>
                 c.trim() ? c.trim().split(/\s+/).length : 0,
               );
+              const wasActuallySplit = chunks.length > 1;
 
               logger.info(
                 {
@@ -221,6 +222,7 @@ export async function fetchRenderedHTML(
                   requestNumber: opts.requestNumber,
                   chunkSize,
                   chunkCount: chunks.length,
+                  wasActuallySplit,
                   // Character/word counts based on Readability textContent
                   totalCharacters: fullText.length,
                   totalWords,
@@ -228,7 +230,9 @@ export async function fetchRenderedHTML(
                   chunkTokenEstimates,
                   chunkWordCounts,
                 },
-                'Content chunked',
+                wasActuallySplit
+                  ? 'Content split into multiple chunks'
+                  : 'Content fits in single chunk (no splitting needed)',
               );
             }
           } else {

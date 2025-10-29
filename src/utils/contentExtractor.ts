@@ -164,13 +164,19 @@ export function chunkContent(content: string, maxTokens: number): string[] {
   }
 
   // Log chunk details with token estimates
+  const chunkTokenEstimates = chunks.map((c) => estimateTokens(c));
+  const totalEstimatedTokens = chunkTokenEstimates.reduce((sum, tokens) => sum + tokens, 0);
+  const wasActuallySplit = chunks.length > 1;
+
   logger.debug(
     {
       chunkCount: chunks.length,
-      maxTokens,
-      chunkTokenEstimates: chunks.map((c) => estimateTokens(c)),
+      maxTokensPerChunk: maxTokens,
+      totalEstimatedTokens,
+      chunkTokenEstimates,
+      wasActuallySplit,
     },
-    'Content chunked',
+    wasActuallySplit ? 'Content split into multiple chunks' : 'Content fits in single chunk',
   );
 
   return chunks;

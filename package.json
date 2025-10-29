@@ -9,13 +9,16 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build && tsc -p tsconfig.json",
+    "clean": "del-cli dist coverage",
+    "build:clean": "del-cli dist && npm run build",
     "lint": "eslint . --ext .ts,.tsx",
     "lint:fix": "npm run lint -- --fix",
     "serve:browser-api": "node dist/server/server.js",
     "start:dev": "vite dev",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:clean": "del-cli coverage && npm run test:coverage"
   },
   "keywords": [
     "web-scraping",
@@ -50,6 +53,7 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@vitest/coverage-v8": "^4.0.4",
+    "del-cli": "^7.0.0",
     "eslint": "^9.38.0",
     "eslint-import-resolver-typescript": "^4.4.4",
     "eslint-plugin-import": "^2.32.0",

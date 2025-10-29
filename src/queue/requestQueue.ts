@@ -51,6 +51,7 @@ export class RequestQueue {
   private recentTimestamps: number[] = [];
   private robotsCache = new Map<string, Promise<RobotsTxtRuleSet>>();
   private currentItem: QueueItem | null = null;
+  private scrapedUrls = new Set<string>(); // Track all URLs that have been scraped
 
   constructor(
     private deps: BrowserDeps,
@@ -58,13 +59,27 @@ export class RequestQueue {
     private events: QueueEvents = {},
   ) {}
 
-  /** Enqueue a URL for processing at a given link depth. Returns the item id. */
-  enqueue(url: string, opts: EnqueueOptions): string {
+  /** Enqueue a URL for processing at a given link depth. Returns the item id or null if already scraped. */
+  enqueue(url: string, opts: EnqueueOptions): string | null {
     if (this.stopped) throw new Error('queue_stopped');
+
+    // Normalize URL to prevent duplicates (remove trailing slash, hash, etc.)
+    const normalizedUrl = this.normalizeUrl(url);
+
+    // Skip if already scraped or in queue
+    if (this.scrapedUrls.has(normalizedUrl)) {
+      return null; // Already scraped, don't enqueue
+    }
+
+    // Check if URL is already in queue
+    if (this.queue.some((item) => this.normalizeUrl(item.url) === normalizedUrl)) {
+      return null; // Already in queue
+    }
+
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const item: QueueItem = {
       id,
-      url,
+      url: normalizedUrl,
       depth: opts.depth,
       addedAt: Date.now(),
       attempts: 0,
@@ -166,6 +181,8 @@ export class RequestQueue {
             requestNumber: this.completedCount + 1,
           });
           this.completedCount++;
+          // Mark URL as scraped
+          this.scrapedUrls.add(this.normalizeUrl(next.url));
           // Await onSuccess to ensure async work completes before considering the item done
           await this.events.onSuccess?.(next, result);
         } catch (err) {
@@ -212,6 +229,34 @@ export class RequestQueue {
         signal.addEventListener('abort', onAbort, { once: true });
       }
     });
+  }
+
+  /**
+   * Normalize URL to prevent duplicate scraping of the same resource.
+   * Removes hash fragments, trailing slashes, and standardizes the URL format.
+   */
+  private normalizeUrl(url: string): string {
+    try {
+      const parsed = new URL(url);
+      // Remove hash fragment
+      parsed.hash = '';
+      // Remove trailing slash from pathname (except for root)
+      if (parsed.pathname !== '/' && parsed.pathname.endsWith('/')) {
+        parsed.pathname = parsed.pathname.slice(0, -1);
+      }
+      // Sort query parameters for consistent comparison
+      if (parsed.search) {
+        const params = new URLSearchParams(parsed.search);
+        const sortedParams = new URLSearchParams(
+          Array.from(params.entries()).sort(([a], [b]) => a.localeCompare(b)),
+        );
+        parsed.search = sortedParams.toString();
+      }
+      return parsed.toString().toLowerCase();
+    } catch {
+      // If URL parsing fails, return original URL lowercased
+      return url.toLowerCase();
+    }
   }
 }
 

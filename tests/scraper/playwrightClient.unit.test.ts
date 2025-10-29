@@ -1,6 +1,6 @@
-import type { Browser, Page } from 'playwright-core';
 import { describe, expect, it, vi } from 'vitest';
 import { newPage, withBrowser } from '~/scraper/playwrightClient';
+import type { Browser, Page } from 'playwright-core';
 
 vi.mock('playwright-core', () => ({
   chromium: {

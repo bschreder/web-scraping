@@ -55,17 +55,25 @@ npm run dev
 ```pwsh
 npm run test:coverage
 ```
+or
+```pwsh
+npm run test:clean
+```
 
 ## Lint
 
 ```pwsh
-npm run lint
+npm run lint:fix
 ```
 
 ## Build
 
 ```pwsh
 npm run build
+```
+or
+```pwsh
+npm run build:clean
 ```
 - Client artifacts in `dist/client`
 - Server output in `dist/server/server.js`
