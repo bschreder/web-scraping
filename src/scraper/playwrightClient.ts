@@ -1,10 +1,22 @@
 import { chromium, type Browser, type Page } from 'playwright-core';
 
+/**
+ * Browser connection dependencies for Playwright.
+ * @property connectWSEndpoint - WebSocket endpoint for browser connection
+ * @property userAgent - Optional user agent string
+ */
 export type BrowserDeps = {
   connectWSEndpoint: string;
   userAgent?: string;
 };
 
+/**
+ * Connects to a Playwright browser and runs a callback, ensuring cleanup.
+ * @template T
+ * @param deps - BrowserDeps connection info
+ * @param fn - Callback to run with browser instance
+ * @returns Promise resolving to callback result
+ */
 export async function withBrowser<T>(
   deps: BrowserDeps,
   fn: (browser: Browser) => Promise<T>,
@@ -17,6 +29,12 @@ export async function withBrowser<T>(
   }
 }
 
+/**
+ * Creates a new Playwright page with anti-detection scripts.
+ * @param browser - Playwright browser instance
+ * @param userAgent - Optional user agent string
+ * @returns Promise resolving to new Page
+ */
 export async function newPage(browser: Browser, userAgent?: string): Promise<Page> {
   const context = await browser.newContext({
     userAgent:

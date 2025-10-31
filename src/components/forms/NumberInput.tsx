@@ -29,10 +29,15 @@ export function NumberInput({
     onChange(Number(e.target.value));
   };
 
+  const id = `number-input-${label.toLowerCase().replace(/\s+/g, '-')}`;
+
   return (
     <div>
-      <label className="block text-sm font-medium">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium">
+        {label}
+      </label>
       <input
+        id={id}
         className="mt-1 w-full rounded border p-2"
         type="number"
         min={min}

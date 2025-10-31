@@ -64,7 +64,7 @@
 - Validate all external data with Zod
 - Respect robots.txt, http 429 status code, throttle and randomize delays, and stream data when possible
 - Use Pino for structured logging; log to both file and console
-- Run `npm run lint:fix`, `npm run build`, and `npm run test:coverage` before committing
+- Run `npm run lint:fix`, `npm run build:clean`, and `npm run test:coverage` before committing
 - Organize imports: builtin, external, internal, then relative; alphabetize; do not have blank lines within or between groups.
 - Document new scripts, flags, and environment variables in the README
 - Never hardcode secrets; use environment variables and mask sensitive logs

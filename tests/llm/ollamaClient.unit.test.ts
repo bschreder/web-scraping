@@ -160,6 +160,52 @@ describe('ollamaClient', () => {
       }
     });
 
+    it('should fix incomplete JSON with missing brackets', async () => {
+      // Test the JSON fixing logic - missing closing brackets/braces
+      const mockResponse = {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          // This will be fixed by adding missing ]]}
+          response:
+            '{"status": "no_result", "links": [{"url": "https://example.com", "priority": 1}], "reasoning": "No answer found"',
+        }),
+      };
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse as Response);
+
+      const result = await analyzeHtmlWithOllama({
+        html: '<html><body><p>Test</p></body></html>',
+        question: 'Test question',
+      });
+
+      expect(result.status).toBe('no_result');
+      if (result.status === 'no_result') {
+        expect(result.links).toHaveLength(1);
+        expect(result.links[0]?.url).toBe('https://example.com');
+      }
+    });
+
+    it('should throw when JSON fixing fails', async () => {
+      // Test the case where both original and fixed JSON parsing fail
+      const mockResponse = {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          response: '{"status": "ok", "answer": "Test", invalid syntax here ^^^',
+        }),
+      };
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse as Response);
+
+      await expect(
+        analyzeHtmlWithOllama({
+          html: '<html><body><p>Test</p></body></html>',
+          question: 'Test question',
+        }),
+      ).rejects.toThrow('ollama_invalid_json');
+    });
+
     it('should handle schema validation errors', async () => {
       const mockResponse = {
         ok: true,
@@ -416,18 +462,7 @@ describe('ollamaClient', () => {
     });
 
     it('should return empty links when no chunks have links', async () => {
-      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          response: JSON.stringify({
-            status: 'ok',
-            answer: 'Not what we want',
-          }),
-        }),
-      } as Response);
-
-      // Mock to throw to simulate the analyzer not finding anything useful
+      // Test when each chunk analysis throws errors - no useful results
       vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
         throw new Error('ollama_invalid_json');
       });

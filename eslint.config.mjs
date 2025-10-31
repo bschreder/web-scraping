@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import importPlugin from 'eslint-plugin-import';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import { defineConfig } from 'eslint/config';
@@ -22,9 +23,15 @@ export default defineConfig([
       parser: tseslint.parser,
       ecmaVersion: 'latest',
       sourceType: 'module',
+      parserOptions: {
+        ecmaFeatures: {
+          jsx: true,
+        },
+      },
     },
     plugins: {
       import: importPlugin,
+      'jsx-a11y': jsxA11y,
       react: reactPlugin,
       'react-hooks': reactHooksPlugin,
     },
@@ -44,6 +51,7 @@ export default defineConfig([
     rules: {
       ...reactPlugin.configs.recommended.rules,
       ...reactHooksPlugin.configs.recommended.rules,
+      ...jsxA11y.flatConfigs.recommended.rules,
       'no-console': 'off',
       'import/order': [
         'warn',

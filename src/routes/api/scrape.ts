@@ -1,9 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { json } from '@tanstack/react-start';
 import { z } from 'zod';
+import { env } from '~/config/env';
 import { fetchRenderedHTML } from '~/scraper/scraper';
 import { normalizeError } from '~/utils/errors';
 
+/**
+ * Zod schema for validating scrape requests.
+ */
 const BodySchema = z.object({
   url: z.url(),
   timeoutMs: z.number().int().positive().max(120_000).optional(),
@@ -16,6 +20,10 @@ const BodySchema = z.object({
   waitForSelector: z.string().min(1).max(500).optional(),
 });
 
+/**
+ * API route for scraping a web page and returning HTML + metadata.
+ * @remarks Accepts POST requests with scrape configuration.
+ */
 export const Route = createFileRoute('/api/scrape')({
   server: {
     handlers: {
@@ -30,9 +38,12 @@ export const Route = createFileRoute('/api/scrape')({
         }
         const data = parsed.data;
 
-        const ws = process.env.PLAYWRIGHT_WS ?? 'ws://localhost:3002/';
+        const ws = env.PLAYWRIGHT_WS;
         try {
-          const result = await fetchRenderedHTML({ connectWSEndpoint: ws }, data);
+          const result = await fetchRenderedHTML(
+            { connectWSEndpoint: ws, userAgent: data.userAgent },
+            data,
+          );
           return json(result, { status: 200 });
         } catch (err) {
           const ne = normalizeError(err);

@@ -2,15 +2,18 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { AnalysisDisplay } from '~/components/AnalysisDisplay';
 import { ConfigurationPanel } from '~/components/ConfigurationPanel';
+import { JobConfigurationPanel } from '~/components/JobConfigurationPanel';
 import { JobRunner } from '~/components/JobRunner';
 import { ResultDisplay } from '~/components/ResultDisplay';
 import { ScrapeForm } from '~/components/ScrapeForm';
 import type { AnalyzeResult } from '~/llm/ollamaClient';
 import type { ScrapeResult } from '~/scraper/scraper';
 
-export const Route = createFileRoute('/')({ component: Home });
-
-function Home() {
+/**
+ * Main home page component for scraping and analysis.
+ * @returns JSX.Element
+ */
+export function Home() {
   const [url, setUrl] = useState('');
   const [question, setQuestion] = useState('');
   const [systemPrompt, setSystemPrompt] = useState('');
@@ -23,6 +26,10 @@ function Home() {
   const [result, setResult] = useState<ScrapeResult | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeResult | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [maxDepth, setMaxDepth] = useState(3);
+  const [maxRequests, setMaxRequests] = useState(20);
+  const [maxRetries, setMaxRetries] = useState(3);
+  const [jobTimeoutMs, setJobTimeoutMs] = useState(30000);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -153,12 +160,16 @@ function Home() {
               url={url}
               question={question}
               systemPrompt={systemPrompt}
+              maxDepth={maxDepth}
+              maxRequests={maxRequests}
+              maxRetries={maxRetries}
+              timeoutMs={jobTimeoutMs}
               onError={setError}
             />
           </div>
         </div>
         <aside id="configuration-sidebar" className="w-80 shrink-0">
-          <div className="sticky top-6">
+          <div className="sticky top-6 space-y-4">
             <ConfigurationPanel
               timeoutMs={timeoutMs}
               setTimeoutMs={setTimeoutMs}
@@ -167,9 +178,29 @@ function Home() {
               backoffMs={backoffMs}
               setBackoffMs={setBackoffMs}
             />
+            <JobConfigurationPanel
+              maxDepth={maxDepth}
+              setMaxDepth={setMaxDepth}
+              maxRequests={maxRequests}
+              setMaxRequests={setMaxRequests}
+              maxRetries={maxRetries}
+              setMaxRetries={setMaxRetries}
+              timeoutMs={jobTimeoutMs}
+              setTimeoutMs={setJobTimeoutMs}
+            />
           </div>
         </aside>
       </div>
     </main>
   );
 }
+
+/**
+ * Home route for the main scraping UI.
+ * @remarks Entry point for user input and results display.
+ */
+export const Route = createFileRoute('/')({ component: Home });
+
+// Test-only export alias to enable component testing in Vitest Browser Mode without wiring the full router
+// Consumers should use the route, not this named export.
+export { Home as HomePage };

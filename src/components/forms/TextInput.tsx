@@ -28,7 +28,6 @@ export function TextInput({
   description,
   id,
 }: TextInputProps) {
-  // Generate unique ID from label if not provided
   const inputId = id || `input-${label.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '')}`;
   const descriptionId = description ? `${inputId}-description` : undefined;
 

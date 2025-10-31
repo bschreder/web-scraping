@@ -30,6 +30,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onSkip: (item, reason) => events.push({ url: item.url, reason }),
@@ -52,6 +53,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 2,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onSuccess: (item) => {
@@ -81,6 +83,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 1,
         baseDelayMs: 5000,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onSkip: (item, reason) => skips.push({ url: item.url, reason }),
@@ -104,6 +107,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
     );
     q.stop();
@@ -121,6 +125,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 10,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onSkip: (item, reason) => skips.push({ url: item.url, reason }),
@@ -147,6 +152,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: true,
+        timeoutMs: 30000,
       },
       {
         onSkip: (item, reason) => skips.push({ url: item.url, reason }),
@@ -171,6 +177,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: true,
+        timeoutMs: 30000,
       },
       {
         onSuccess: (item) => {
@@ -210,6 +217,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onSuccess: (item) => {
@@ -237,6 +245,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onError: (item, error) => errors.push({ url: item.url, error }),
@@ -259,6 +268,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onDrain: () => {
@@ -285,6 +295,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 0,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onSkip: (item, reason) => skips.push({ url: item.url, reason }),
@@ -306,6 +317,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 1000,
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
       {
         onStart: () => {
@@ -334,6 +346,7 @@ describe('RequestQueue', () => {
         maxPerWindow: 5,
         baseDelayMs: 10_000, // Long delay to keep items pending
         robotsEnabled: false,
+        timeoutMs: 30000,
       },
     );
     await q.enqueue('https://a.com/1', { depth: 1 });

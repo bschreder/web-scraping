@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { NumberInput } from '~/components/forms/NumberInput';
 import type { JobProgress } from '~/jobs/jobManager';
 
 export type JobRunnerProps = {
   url: string;
   question: string;
   systemPrompt?: string;
+  maxDepth: number;
+  maxRequests: number;
+  maxRetries: number;
+  timeoutMs: number;
   onError?: (error: string) => void;
 };
 
@@ -13,12 +16,19 @@ export type JobRunnerProps = {
  * Multi-step job runner component with progress display.
  * Manages its own state including job execution, SSE connection, and progress tracking.
  *
- * @param props - Job configuration (url, question, systemPrompt)
+ * @param props - Job configuration (url, question, systemPrompt, maxDepth, maxRequests, maxRetries, timeoutMs)
  * @returns Rendered job runner section
  */
-export function JobRunner({ url, question, systemPrompt, onError }: JobRunnerProps) {
-  const [maxDepth, setMaxDepth] = useState(3);
-  const [maxRequests, setMaxRequests] = useState(20);
+export function JobRunner({
+  url,
+  question,
+  systemPrompt,
+  maxDepth,
+  maxRequests,
+  maxRetries,
+  timeoutMs,
+  onError,
+}: JobRunnerProps) {
   const [jobId, setJobId] = useState<string | null>(null);
   const [jobProgress, setJobProgress] = useState<JobProgress | null>(null);
   const [jobRunning, setJobRunning] = useState(false);
@@ -44,6 +54,8 @@ export function JobRunner({ url, question, systemPrompt, onError }: JobRunnerPro
           systemPrompt: systemPrompt || undefined,
           maxDepth,
           maxRequests,
+          maxRetries,
+          timeoutMs,
         }),
       });
       const data = await res.json();
@@ -59,8 +71,8 @@ export function JobRunner({ url, question, systemPrompt, onError }: JobRunnerPro
             setJobRunning(false);
             cleanupStream();
           }
-        } catch {
-          // ignore malformed SSE payloads
+        } catch (err) {
+          console.debug('Malformed SSE payload:', evt.data, err);
         }
       };
       es.onerror = () => {
@@ -94,16 +106,6 @@ export function JobRunner({ url, question, systemPrompt, onError }: JobRunnerPro
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Multi-step job</h2>
-      <div className="grid grid-cols-2 gap-4">
-        <NumberInput label="Max Depth" value={maxDepth} onChange={setMaxDepth} min={1} max={10} />
-        <NumberInput
-          label="Max Requests"
-          value={maxRequests}
-          onChange={setMaxRequests}
-          min={1}
-          max={100}
-        />
-      </div>
       <div className="flex gap-3">
         <button
           type="button"
@@ -174,6 +176,20 @@ export function JobRunner({ url, question, systemPrompt, onError }: JobRunnerPro
                     </li>
                   ))}
               </ol>
+            </div>
+          ) : null}
+          {jobProgress.pendingUrls?.length ? (
+            <div className="mt-3">
+              <div className="font-medium">
+                Pending queue ({jobProgress.pendingUrls.length} URLs)
+              </div>
+              <ul className="mt-2 max-h-40 overflow-y-auto rounded border bg-white p-2 text-sm">
+                {jobProgress.pendingUrls.map((url, idx) => (
+                  <li key={`${url}-${idx}`} className="truncate border-b py-1 last:border-b-0">
+                    {url}
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
         </div>

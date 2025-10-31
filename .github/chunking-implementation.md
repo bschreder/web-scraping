@@ -302,19 +302,4 @@ if (response.answer) {
 - [Requirements](requirements.md) - Full project requirements
 - [Dataflow](dataflow.md) - System architecture
 
-## Changelog
 
-### 2025-01-15 - Initial Implementation
-- ✅ Environment variables for chunking configuration
-- ✅ Content extractor with Readability.js integration
-- ✅ Document-structured chunking algorithm
-- ✅ Sequential chunk processing in LLM client
-- ✅ Job manager integration with chunk metadata
-- ✅ Frontend debug page with chunk configuration UI
-- ✅ Full unit test coverage (14 tests)
-- ✅ Documentation updates (README, requirements.md)
-
----
-
-**Status:** ✅ **Production Ready** (Phase 6-9 Complete)  
-**Next:** Integration testing with real websites (Phase 10)

@@ -28,7 +28,6 @@ export function TextArea({
   description,
   id,
 }: TextAreaProps) {
-  // Generate unique ID from label if not provided
   const textareaId =
     id || `textarea-${label.toLowerCase().replace(/\s+/g, '-').replace(/[()]/g, '')}`;
   const descriptionId = description ? `${textareaId}-description` : undefined;

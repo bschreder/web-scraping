@@ -47,7 +47,6 @@
 - Add SSR support.
 - Style with Tailwind CSS.
 - Connect frontend to backend API for scraping jobs and results.
-- Use `DOMPurify` to sanitize any HTML displayed in the frontend.
 - Use `CSP` to restrict what the resulting HTML can do.
 
 ## 6. Testing & Quality

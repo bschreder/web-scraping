@@ -1,4 +1,3 @@
-import type { Browser } from 'playwright-core';
 import { z } from 'zod';
 import { env } from '~/config/env';
 import {
@@ -9,7 +8,12 @@ import {
 } from '~/utils/contentExtractor';
 import { logger } from '~/utils/logger';
 import { newPage, withBrowser, type BrowserDeps } from './playwrightClient';
+import type { Browser } from 'playwright-core';
 
+/**
+ * Error type for HTTP 429 rate limiting.
+ * @property retryAfterMs - Optional milliseconds to wait before retrying
+ */
 class RateLimitError extends Error {
   retryAfterMs?: number;
   constructor(message: string, retryAfterMs?: number) {
@@ -25,6 +29,12 @@ class RateLimitError extends Error {
  *
  * @param deps - Browser connection dependencies
  * @returns The cleaned user agent string without "Headless"
+ */
+/**
+ * Detects the browser's user agent and strips "Headless" if present.
+ * Caches the result to avoid repeated lookups.
+ * @param deps - Browser connection dependencies
+ * @returns Cleaned user agent string
  */
 let cachedUserAgent: string | null = null;
 async function detectAndCleanUserAgent(deps: BrowserDeps): Promise<string> {
@@ -54,6 +64,9 @@ async function detectAndCleanUserAgent(deps: BrowserDeps): Promise<string> {
   }
 }
 
+/**
+ * Zod schema for validating scrape results.
+ */
 export const ScrapeResultSchema = z.object({
   url: z.string().url(),
   status: z.number(),
@@ -75,8 +88,14 @@ export const ScrapeResultSchema = z.object({
   chunks: z.array(z.string()).optional(),
   chunkSize: z.number().optional(),
 });
+/**
+ * Type for validated scrape results.
+ */
 export type ScrapeResult = z.infer<typeof ScrapeResultSchema>;
 
+/**
+ * Options for fetching a rendered HTML document.
+ */
 export type FetchOptions = {
   url: string;
   timeoutMs?: number;
@@ -93,6 +112,13 @@ export type FetchOptions = {
 /**
  * Fetch a fully-rendered HTML document using a remote Playwright browser.
  * Applies retry/backoff and basic 429 handling, and respects AbortSignal.
+ */
+/**
+ * Fetch a fully-rendered HTML document using a remote Playwright browser.
+ * Applies retry/backoff and basic 429 handling, and respects AbortSignal.
+ * @param deps - BrowserDeps connection info
+ * @param opts - FetchOptions for request
+ * @returns Promise resolving to ScrapeResult
  */
 export async function fetchRenderedHTML(
   deps: BrowserDeps,

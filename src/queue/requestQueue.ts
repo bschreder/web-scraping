@@ -4,6 +4,13 @@ import { fetchRenderedHTML, type ScrapeResult } from '~/scraper/scraper';
 
 /**
  * A single queued request with depth, retry policy, and an AbortController for cancellation.
+ * @property id - Unique identifier for the queue item
+ * @property url - URL to be scraped
+ * @property depth - Link-following depth
+ * @property addedAt - Timestamp when added to queue
+ * @property attempts - Number of attempts made
+ * @property maxRetries - Maximum retries allowed
+ * @property controller - AbortController for cancellation
  */
 export interface QueueItem {
   id: string;
@@ -15,41 +22,64 @@ export interface QueueItem {
   controller: AbortController;
 }
 
+/**
+ * Event callbacks for queue lifecycle.
+ * @property onStart - Called when an item begins processing
+ * @property onSuccess - Called when an item completes successfully
+ * @property onError - Called when an item exhausts retries or fails fatally
+ * @property onSkip - Called when an item is skipped (robots, depth, canceled, aborted)
+ * @property onDrain - Called when the queue fully drains
+ */
 export interface QueueEvents {
-  /** called when an item begins processing */
   onStart?(item: QueueItem): void;
-  /** called when an item completes successfully with scrape result */
   onSuccess?(item: QueueItem, result: ScrapeResult): void | Promise<void>;
-  /** called when an item exhausts retries or fails fatally */
   onError?(item: QueueItem, error: unknown): void;
-  /** called when an item is skipped (robots, depth, canceled, aborted) */
   onSkip?(item: QueueItem, reason: string): void;
-  /** called when the queue fully drains */
   onDrain?(): void;
 }
 
+/**
+ * Configuration for the request queue.
+ * @property maxRequests - Overall limit across a run
+ * @property maxDepth - Maximum link-following depth
+ * @property rateWindowMs - Rate limit window in ms
+ * @property maxPerWindow - Max requests per window
+ * @property baseDelayMs - Baseline inter-request delay
+ * @property timeoutMs - Page load timeout
+ * @property userAgent - User agent string for requests
+ * @property robotsEnabled - Whether to respect robots.txt
+ */
 export interface QueueConfig {
-  maxRequests: number; // overall limit across a run
+  maxRequests: number;
   maxDepth: number;
-  rateWindowMs: number; // 90s window
-  maxPerWindow: number; // 5 requests
-  baseDelayMs: number; // baseline inter-request delay
+  rateWindowMs: number;
+  maxPerWindow: number;
+  baseDelayMs: number;
+  timeoutMs: number;
   userAgent?: string;
   robotsEnabled?: boolean;
 }
 
+/**
+ * Options for enqueuing a new request.
+ * @property depth - Link-following depth
+ * @property maxRetries - Maximum retries allowed
+ */
 export interface EnqueueOptions {
   depth: number;
   maxRetries?: number;
 }
 
+/**
+ * RequestQueue manages scraping requests, rate limiting, retries, and robots.txt compliance.
+ * @remarks Use {@link enqueue} to add URLs and {@link stop} to cancel all pending work.
+ */
 export class RequestQueue {
   private queue: QueueItem[] = [];
   private active = false;
   private stopped = false;
   private completedCount = 0;
   private recentTimestamps: number[] = [];
-  private robotsCache = new Map<string, Promise<RobotsTxtRuleSet>>();
   private currentItem: QueueItem | null = null;
   private scrapedUrls = new Set<string>(); // Track all URLs that have been scraped
 
@@ -59,7 +89,12 @@ export class RequestQueue {
     private events: QueueEvents = {},
   ) {}
 
-  /** Enqueue a URL for processing at a given link depth. Returns the item id or null if already scraped. */
+  /**
+   * Enqueue a URL for processing at a given link depth.
+   * @param url - URL to enqueue
+   * @param opts - Enqueue options
+   * @returns Item id or null if already scraped or in queue
+   */
   enqueue(url: string, opts: EnqueueOptions): string | null {
     if (this.stopped) throw new Error('queue_stopped');
 
@@ -91,7 +126,10 @@ export class RequestQueue {
     return id;
   }
 
-  /** Stop the queue and abort pending/current items with a skip reason. */
+  /**
+   * Stop the queue and abort pending/current items with a skip reason.
+   * @param reason - Reason for stopping
+   */
   stop(reason = 'stopped') {
     this.stopped = true;
     if (this.currentItem) {
@@ -104,7 +142,10 @@ export class RequestQueue {
     this.queue = [];
   }
 
-  /** Get dynamic queue stats, including pending and completed counts. */
+  /**
+   * Get dynamic queue stats, including pending and completed counts.
+   * @returns Object with pending, completed, limit, and recentRate
+   */
   getStats() {
     return {
       pending: this.queue.length,
@@ -114,7 +155,18 @@ export class RequestQueue {
     };
   }
 
-  /** internal processing loop respecting rate limits, robots, and retries */
+  /**
+   * Get list of pending URLs in the queue.
+   * @returns Array of pending URLs
+   */
+  getPendingUrls(): string[] {
+    return this.queue.map((item) => item.url);
+  }
+
+  /**
+   * Internal processing loop respecting rate limits, robots, and retries.
+   * @private
+   */
   private async process() {
     if (this.active) return;
     this.active = true;
@@ -138,7 +190,9 @@ export class RequestQueue {
         if (this.recentTimestamps.length >= this.cfg.maxPerWindow) {
           // Requeue and wait until window has space so we don't drop the item
           this.queue.unshift(next);
-          const waitFor = this.cfg.rateWindowMs - (now - this.recentTimestamps[0]) + 25;
+          const firstTimestamp = this.recentTimestamps[0];
+          if (firstTimestamp === undefined) throw new Error('recentTimestamps_empty');
+          const waitFor = this.cfg.rateWindowMs - (now - firstTimestamp) + 25;
           try {
             await this.delay(waitFor, next.controller.signal);
           } catch (e) {
@@ -172,7 +226,7 @@ export class RequestQueue {
         try {
           const result = await fetchRenderedHTML(this.deps, {
             url: next.url,
-            timeoutMs: 30_000,
+            timeoutMs: this.cfg.timeoutMs,
             retries: next.maxRetries,
             backoffMs: 500,
             signal: next.controller.signal,
@@ -208,7 +262,13 @@ export class RequestQueue {
     }
   }
 
-  /** sleep helper with abort support */
+  /**
+   * Sleep helper with abort support.
+   * @param ms - Milliseconds to sleep
+   * @param signal - Optional AbortSignal
+   * @returns Promise that resolves after delay or rejects on abort
+   * @private
+   */
   private delay(ms: number, signal?: AbortSignal) {
     if (!ms) return Promise.resolve();
     return new Promise<void>((resolve, reject) => {
@@ -234,6 +294,9 @@ export class RequestQueue {
   /**
    * Normalize URL to prevent duplicate scraping of the same resource.
    * Removes hash fragments, trailing slashes, and standardizes the URL format.
+   * @param url - URL to normalize
+   * @returns Normalized URL string
+   * @private
    */
   private normalizeUrl(url: string): string {
     try {
@@ -258,9 +321,4 @@ export class RequestQueue {
       return url.toLowerCase();
     }
   }
-}
-
-// Basic robots.txt parsing placeholder
-interface RobotsTxtRuleSet {
-  allowAll: boolean;
 }

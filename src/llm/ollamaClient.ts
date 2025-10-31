@@ -84,13 +84,13 @@ function buildPrompt(input: AnalyzeInput) {
  *
  * @remarks
  * Reserves tokens for: system prompt (300), user prompt overhead (100), safety margin (500)
- * Caps output at 4096 tokens (more than enough for structured JSON responses)
+ * Caps output at 8192 tokens (more than enough for structured JSON responses)
  */
 function calculateNumPredict(contextWindow: number, inputTokens: number): number {
   const SYSTEM_PROMPT_TOKENS = 300;
   const USER_PROMPT_OVERHEAD = 100;
   const SAFETY_MARGIN = 500;
-  const MAX_OUTPUT_TOKENS = 8192; // Cap at reasonable max for JSON responses with citations
+  const MAX_OUTPUT_TOKENS = 8192;
 
   const availableTokens =
     contextWindow - inputTokens - SYSTEM_PROMPT_TOKENS - USER_PROMPT_OVERHEAD - SAFETY_MARGIN;
@@ -105,16 +105,18 @@ function calculateNumPredict(contextWindow: number, inputTokens: number): number
 export async function analyzeHtmlWithOllama(input: AnalyzeInput): Promise<AnalyzeResult> {
   const controller = new AbortController();
   const onExternalAbort = () => controller.abort();
+
   if (input.signal) {
     if (input.signal.aborted) controller.abort();
     else input.signal.addEventListener('abort', onExternalAbort, { once: true });
   }
+
   const timeout = setTimeout(() => controller.abort(), input.timeoutMs ?? 240_000);
+
   try {
     const baseUrl = process.env.OLLAMA_BASE_URL ?? 'http://localhost:11434';
     const model = input.model ?? process.env.OLLAMA_MODEL ?? 'llama3.1';
 
-    // Calculate safe num_predict based on input size and context window
     const inputTokens = estimateTokens(input.html);
     const numPredict = calculateNumPredict(env.OLLAMA_CONTEXT_LENGTH, inputTokens);
 
@@ -137,10 +139,10 @@ export async function analyzeHtmlWithOllama(input: AnalyzeInput): Promise<Analyz
         temperature: 0.2,
         num_predict: numPredict,
       },
-      // In newer Ollama versions, `format: "json"` encourages JSON output
       format: 'json',
       system: buildSystemPrompt(input.systemPrompt),
     };
+
     const res = await fetch(`${baseUrl}/api/generate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -267,7 +269,6 @@ export async function analyzeHtmlWithOllama(input: AnalyzeInput): Promise<Analyz
  * - Merges link priorities (keeps highest priority for duplicates)
  */
 export async function analyzeWithChunking(input: AnalyzeInput): Promise<AnalyzeResult> {
-  // If no chunks provided, fall back to single analysis
   if (!input.chunks || input.chunks.length === 0) {
     logger.info({ url: input.url }, 'No chunks provided, using full HTML');
     return analyzeHtmlWithOllama(input);
@@ -306,7 +307,7 @@ export async function analyzeWithChunking(input: AnalyzeInput): Promise<AnalyzeR
       chunkIndex: i,
     });
 
-    // If we found an answer, return immediately
+    // answer found => return immediately
     if (result.status === 'ok') {
       logger.info(
         {

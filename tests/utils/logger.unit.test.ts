@@ -23,4 +23,18 @@ describe('logger', () => {
   it('should handle structured logging', () => {
     expect(() => logger.info({ url: 'https://example.com', status: 200 }, 'request')).not.toThrow();
   });
+
+  it('should handle log levels', () => {
+    // Test different log levels don't throw
+    expect(() => logger.trace('trace message')).not.toThrow();
+    expect(() => logger.debug('debug message')).not.toThrow();
+    expect(() => logger.info('info message')).not.toThrow();
+    expect(() => logger.warn('warn message')).not.toThrow();
+    expect(() => logger.error('error message')).not.toThrow();
+  });
+
+  it('should handle error objects', () => {
+    const error = new Error('Test error');
+    expect(() => logger.error({ err: error }, 'error occurred')).not.toThrow();
+  });
 });

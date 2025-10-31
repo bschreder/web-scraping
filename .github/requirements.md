@@ -41,7 +41,7 @@
 
 - Only HTML content is processed and extracted; all other content types (images, videos, PDFs, etc.) are ignored.
 - JavaScript-rendered content is supported by waiting for page load completion before extracting HTML.
-- Basic URL format validation is performed along with using `DOMPurify` before processing begins.
+- Basic URL format validation is performed before processing begins.
 - Failed requests are retried up to the configured maximum retry count with exponential backoff.
 - Mozilla's Readability.js is used to extract clean, readable article content from HTML
 - Content extraction happens server-side using JSDOM for DOM manipulation

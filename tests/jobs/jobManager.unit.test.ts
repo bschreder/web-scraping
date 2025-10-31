@@ -19,6 +19,7 @@ interface MockQueue {
   enqueue: (url: string, opts: { depth: number; maxRetries: number }) => void;
   stop: (reason: string) => void;
   getStats: () => { completed: number; limit: number; pending: number };
+  getPendingUrls: () => string[];
 }
 
 vi.mock('~/queue/requestQueue', () => ({
@@ -37,6 +38,7 @@ vi.mock('~/queue/requestQueue', () => ({
     });
     this.stop = vi.fn();
     this.getStats = vi.fn(() => this.stats);
+    this.getPendingUrls = vi.fn(() => this.items.map((item) => item.url));
     return this;
   }),
 }));
@@ -62,6 +64,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -72,6 +76,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -88,6 +94,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -102,6 +110,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -121,6 +131,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -149,6 +161,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -188,6 +202,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -207,11 +223,11 @@ describe('jobManager', () => {
 
       expect(job['queue'].enqueue).toHaveBeenCalledWith('https://example.com/page1', {
         depth: 2,
-        maxRetries: 2,
+        maxRetries: 3,
       });
       expect(job['queue'].enqueue).toHaveBeenCalledWith('https://example.com/page2', {
         depth: 2,
-        maxRetries: 2,
+        maxRetries: 3,
       });
     });
 
@@ -229,6 +245,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 1,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -261,6 +279,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -289,6 +309,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -312,6 +334,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -330,6 +354,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -347,6 +373,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -364,6 +392,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -390,6 +420,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -419,6 +451,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -457,6 +491,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -487,6 +523,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -504,6 +542,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -531,6 +571,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -557,6 +599,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -582,6 +626,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -606,6 +652,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -621,6 +669,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -638,6 +688,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 
@@ -660,6 +712,8 @@ describe('jobManager', () => {
           question: 'Test question',
           maxDepth: 2,
           maxRequests: 10,
+          maxRetries: 3,
+          timeoutMs: 30000,
         },
       );
 

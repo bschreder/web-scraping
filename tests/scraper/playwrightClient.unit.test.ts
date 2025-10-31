@@ -97,9 +97,9 @@ describe('playwrightClient', () => {
     });
 
     it('should inject anti-detection scripts', async () => {
-      let capturedScript: Function | undefined;
+      let capturedScript: (() => void) | undefined;
       const mockPage = {
-        addInitScript: vi.fn((script) => {
+        addInitScript: vi.fn((script: () => void) => {
           capturedScript = script;
         }),
       } as unknown as Page;

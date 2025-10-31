@@ -1,9 +1,13 @@
 /// <reference types="vite/client" />
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
 import { NotFound } from '~/components/NotFound';
+import type { ReactNode } from 'react';
 import '~/styles.css';
 
+/**
+ * Root route for TanStack Router.
+ * @remarks Sets up head content, not found component, and main layout.
+ */
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -31,6 +35,10 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
+/**
+ * Main root component for the app layout.
+ * @returns JSX.Element
+ */
 function RootComponent() {
   return (
     <RootDocument>
@@ -39,6 +47,11 @@ function RootComponent() {
   );
 }
 
+/**
+ * Document wrapper for SSR/SPA rendering.
+ * @param children - ReactNode children
+ * @returns JSX.Element
+ */
 function RootDocument({ children }: { children: ReactNode }) {
   return (
     <html lang="en">

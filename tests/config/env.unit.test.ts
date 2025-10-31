@@ -25,6 +25,9 @@ describe('env', () => {
   it('should use default values when optional vars missing', async () => {
     process.env.PLAYWRIGHT_WS = 'ws://localhost:3002/';
     delete process.env.LOG_LEVEL; // Remove the test environment override
+    delete process.env.OLLAMA_CONTEXT_LENGTH;
+    delete process.env.CHUNK_SIZE_PERCENTAGE;
+    delete process.env.MAX_CHUNK_SIZE;
 
     const { env } = await import('~/config/env');
 

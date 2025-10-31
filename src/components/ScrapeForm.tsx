@@ -1,6 +1,6 @@
-import type { FormEvent } from 'react';
 import { TextArea } from '~/components/forms/TextArea';
 import { TextInput } from '~/components/forms/TextInput';
+import type { FormEvent } from 'react';
 
 export type ScrapeFormProps = {
   url: string;

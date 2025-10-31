@@ -73,6 +73,14 @@ describe('contentExtractor', () => {
       expect(article).toBeDefined();
     });
 
+    it('should return null when Readability fails to parse', () => {
+      // Minimal HTML that Readability.parse() returns null for
+      const html = '<html><body></body></html>';
+      const article = extractArticle(html, 'https://example.com/empty');
+      // Empty body causes Readability to return null
+      expect(article).toBeNull();
+    });
+
     it('should handle malformed HTML gracefully', () => {
       const html = '<html><body><p>Unclosed paragraph';
       const article = extractArticle(html, 'https://example.com/test');
@@ -190,6 +198,41 @@ describe('contentExtractor', () => {
       // The normal sentence should be in one of the chunks
       const allContent = chunks.join(' ');
       expect(allContent).toContain('normal sentence');
+    });
+
+    it('should handle word-split with existing currentChunk', () => {
+      // Test scenario where we have accumulated content in currentChunk,
+      // then encounter an oversized sentence that needs word splitting
+      const html = `
+        <p>First normal paragraph with some content.</p>
+        <p>${'word '.repeat(200)}</p>
+      `;
+      const chunks = chunkContent(html, 50);
+      expect(chunks.length).toBeGreaterThan(1);
+      // First chunk should have the first paragraph
+      expect(chunks[0]).toContain('First normal paragraph');
+    });
+
+    it('should save currentChunk before word-splitting oversized sentence', () => {
+      // Create scenario: normal sentence accumulates in currentChunk,
+      // then oversized sentence needs word-split (lines 132-134)
+      const normalText = 'Start of chunk. ';
+      const oversizedSentence = 'word '.repeat(100); // Single sentence > maxTokens
+      const html = `<p>${normalText}${oversizedSentence}</p>`;
+      const chunks = chunkContent(html, 30);
+
+      expect(chunks.length).toBeGreaterThan(1);
+      // First chunk should contain the normal text that was in currentChunk
+      expect(chunks.some((c) => c.includes('Start of chunk'))).toBe(true);
+    });
+
+    it('should use fallback plain text chunking when no semantic elements present', () => {
+      // HTML with only divs/spans (no h1-h6, p, li, blockquote)
+      const plainText = 'word '.repeat(100);
+      const html = `<div><span>${plainText}</span></div>`;
+      const chunks = chunkContent(html, 50);
+      expect(chunks.length).toBeGreaterThan(1);
+      expect(chunks[0]).toContain('word');
     });
   });
 });

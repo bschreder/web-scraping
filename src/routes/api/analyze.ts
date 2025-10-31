@@ -4,6 +4,9 @@ import { z } from 'zod';
 import { analyzeWithChunking } from '~/llm/ollamaClient';
 import { normalizeError } from '~/utils/errors';
 
+/**
+ * Zod schema for validating analyze requests.
+ */
 const BodySchema = z.object({
   html: z.string().min(1),
   question: z.string().min(1),
@@ -15,6 +18,10 @@ const BodySchema = z.object({
   chunks: z.array(z.string()).optional(),
 });
 
+/**
+ * API route for analyzing HTML content with LLM.
+ * @remarks Accepts POST requests with HTML and question.
+ */
 export const Route = createFileRoute('/api/analyze')({
   server: {
     handlers: {

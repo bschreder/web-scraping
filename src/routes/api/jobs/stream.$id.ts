@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { getJob } from '~/jobs/jobManager';
 
+/**
+ * API route for streaming job progress via Server-Sent Events (SSE).
+ * @remarks Accepts GET requests with job ID parameter.
+ */
 export const Route = createFileRoute('/api/jobs/stream/$id')({
   server: {
     handlers: {

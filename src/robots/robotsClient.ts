@@ -7,11 +7,12 @@ export type RobotsRules = {
 
 const cache = new Map<string, CacheEntry>();
 
-// Testing helper: clear robots cache between tests
+/** Testing helper: clear robots cache between tests */
 export function _resetRobotsCache() {
   cache.clear();
 }
 
+/* Fetch the robots.txt file for a given origin */
 async function fetchRobotsTxt(origin: string): Promise<string | null> {
   try {
     const url = `${origin}/robots.txt`;
@@ -24,6 +25,7 @@ async function fetchRobotsTxt(origin: string): Promise<string | null> {
   }
 }
 
+/** Parse the contents of a robots.txt file into rules. */
 function parseRobots(text: string | null): RobotsRules {
   if (!text) return { allowAll: true, disallow: [] };
   const lines = text.split(/\r?\n/).map((l) => l.trim());
